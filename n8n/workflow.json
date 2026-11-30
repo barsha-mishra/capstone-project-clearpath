@@ -4,7 +4,7 @@
     {
       "parameters": {
         "formTitle": "ClearPath – Ask any everyday question",
-        "formDescription": "Ask any everyday problem in Germany. You get clear steps from official sources.",
+        "formDescription": "Ask any everyday problem in Germany. You get clear steps from official sources. Answers are created by AI – please check important details.",
         "formFields": {
           "values": [
             {
@@ -497,7 +497,7 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "versionId": "63ff4a33-8b2c-4a05-be8c-3b5c41dd2791",
+  "versionId": "91dcf630-b3ad-47a7-8e02-0d5308a38a9c",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "49b42c0051ee1c04693c425c4d57eeb1072531f55d1515f0d9aeb5a5977f030a"
