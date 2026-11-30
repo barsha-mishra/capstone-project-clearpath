@@ -1,6 +1,6 @@
 # Dashboard Documentation – ClearPath
 
-**Live dashboard (Tableau Public):** [(https://public.tableau.com/app/profile/barsha.mishra1113/viz/ClearPathDashboard/ClearPathProblemOverview#1)]
+**Live dashboard (Tableau Public):** [Open the ClearPath dashboard](https://public.tableau.com/app/profile/barsha.mishra1113/viz/ClearPathDashboard/ClearPathProblemOverview)
 **Workbook file:** `clearpath_dashboard.twbx`
 
 ## Purpose

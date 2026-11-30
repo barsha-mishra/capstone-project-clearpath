@@ -25,7 +25,7 @@ ClearPath gives general information, not legal advice. It does not store names, 
 |---|---|
 | Sector research, opportunities & risks, use cases | [`research/`](research/) |
 | Datasets (public Destatis data + clearly labelled synthetic data) | [`data/`](data/) |
-| Tableau dashboard (7 metrics) | [`dashboard/`](dashboard/) · [Tableau Public link](https://public.tableau.com/app/profile/barsha.mishra1113/viz/ClearPathDashboard/ClearPathProblemOverview#1) |
+| Tableau dashboard (7 metrics) | [`dashboard/`](dashboard/) · [Tableau Public link](https://public.tableau.com/app/profile/barsha.mishra1113/viz/ClearPathDashboard/ClearPathProblemOverview) |
 | n8n proof of concept + tests | [`n8n/`](n8n/) |
 | LangSmith monitoring sample | [`langsmith/`](langsmith/) |
 | Cost estimate + timeline | [`cost_estimation/`](cost_estimation/) |
