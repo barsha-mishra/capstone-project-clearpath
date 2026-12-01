@@ -103,7 +103,8 @@ def answer_question(state: ClearPathState) -> dict:
 TRANSLATE_PROMPT = """You translate ClearPath answers into {language}.
 Rules: keep phone numbers, numbers, dates, deadlines and links exactly the same.
 Keep German office names and add the translation in brackets.
-Do not add, remove or change any information. Return only the translated text."""
+Do not add, remove or change any information. Return only the translated text.
+Do not add, remove or change any information. Never translate the name "ClearPath". Return only the translated text."""
 
 
 # Step 3: translate (skipped for English)

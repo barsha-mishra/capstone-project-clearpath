@@ -1,0 +1,551 @@
+{
+  "name": "ClearPath POC",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "ClearPath – Ask any everyday question",
+        "formDescription": "Ask any everyday problem in Germany. You get clear steps from official sources. Answers are created by AI – please check important details.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Question",
+              "fieldType": "textarea",
+              "placeholder": "e.g. I lost my passport and fly home in 10 days. What do I do?"
+            },
+            {
+              "fieldLabel": "Language",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "English"
+                  },
+                  {
+                    "option": "Hindi"
+                  },
+                  {
+                    "option": "German"
+                  },
+                  {
+                    "option": "French"
+                  },
+                  {
+                    "option": "Turkish"
+                  },
+                  {
+                    "option": "Arabic"
+                  },
+                  {
+                    "option": "Chinese (Mandarin)"
+                  },
+                  {
+                    "option": "Spanish"
+                  },
+                  {
+                    "option": "Japanese"
+                  },
+                  {
+                    "option": "Polish"
+                  },
+                  {
+                    "option": "Ukrainian"
+                  },
+                  {
+                    "option": "Romanian"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        0,
+        80
+      ],
+      "id": "3ca5a869-d1af-4b07-9eeb-c5233c1d105f",
+      "name": "On form submission",
+      "webhookId": "e23d6f39-c67a-495b-adc2-3f951414273b"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "504b7e61-1326-4674-a38d-c9e7f3434c13",
+              "leftValue": "={{ ($json.Question || '').trim().length }}",
+              "rightValue": 5,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        224,
+        80
+      ],
+      "id": "96e50aff-22b0-45c8-81d7-b1a4c24b2382",
+      "name": "Check question"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Please tell us your question",
+        "completionMessage": "Your question was empty or too short. Please go back and describe your problem in a few words – for example \"I lost my passport, what do I do?\"",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        512,
+        152
+      ],
+      "id": "5648261a-dbf2-4a02-ac1c-696fb686c512",
+      "name": "Ask again",
+      "webhookId": "2a0d044a-e5f1-4c83-bfdc-cc1b2f60b41f"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "You sort questions for ClearPath, a guide to everyday life in Germany. Reply only with JSON."
+            },
+            {
+              "content": "=Sort this question into ONE category:\n- emergency = danger to life or health RIGHT NOW (accident, unconscious person, violence, suicide thoughts)\n- urgent = not dangerous, but the person must act today or very soon (e.g. lost passport before a flight, a deadline in a few days)\n- complex = legal disputes or personal cases that need a human expert (e.g. court, divorce, landlord conflict)\n- routine = everyday questions with clear official steps (e.g. registering a flat, health insurance)\n\nReturn JSON: {\"category\": \"...\", \"topic\": \"...\", \"reason\": \"one short sentence\"}\n\nQuestion: {{ $json.Question }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "textFormat": {
+            "textOptions": {
+              "type": "json_object"
+            }
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        448,
+        -40
+      ],
+      "id": "c82c4037-b914-40f1-a944-89e082788ceb",
+      "name": "Sort question (AI)",
+      "credentials": {
+        "openAiApi": {
+          "id": "d9Xnbeh0eP2qTFxB",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.output[0].content[0].text.category }}",
+                    "rightValue": "emergency",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "25021875-0ca8-4e98-83ac-4fce549b5eeb"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Emergency"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "20e43d9b-7df9-428b-8007-697004ee34e9",
+                    "leftValue": "={{ $json.output[0].content[0].text.category }}",
+                    "rightValue": "complex",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Complex"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "a7c5bfd2-df4e-47af-aa75-1e484892bfc4",
+                    "leftValue": "={{ $json.output[0].content[0].text.category }}",
+                    "rightValue": "routine",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Routine"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "3e65511b-336f-48c3-9b1f-34ee1355c954",
+                    "leftValue": "={{ $json.output[0].content[0].text.category }}",
+                    "rightValue": "urgent",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Urgent"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": 1
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        800,
+        -72
+      ],
+      "id": "01921b98-b03b-43a2-9a19-418a5c0c0a5b",
+      "name": "Route by category"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "🚨 Please get help now",
+        "completionMessage": "If someone is in danger right now, call 112 (ambulance and fire) or 110 (police). These numbers are free and work 24/7.\n\nIf you are having thoughts of suicide, you can call the TelefonSeelsorge for free, 24/7: 0800 111 0 111 or 0800 111 0 222.\n\nFor urgent medical help when doctors' offices are closed, call the medical on-call service: 116 117.\n\nFor your safety, ClearPath does not answer emergency questions with AI.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        1024,
+        -208
+      ],
+      "id": "c25cece4-db60-4753-92a7-631548d78e60",
+      "name": "Emergency message",
+      "webhookId": "aa16b9d7-b871-49d9-808b-fed6a7987040"
+    },
+    {
+      "parameters": {
+        "fromEmail": "your-email@example.com",
+        "toEmail": "your-email@example.com",
+        "subject": "=ClearPath: question needs a consultant – {{ $json.output[0].content[0].text.topic }}",
+        "emailFormat": "text",
+        "text": "=A ClearPath user asked a question that needs a human expert.\n\nQuestion: {{ $('On form submission').item.json.Question }}\nLanguage: {{ $('On form submission').item.json.Language }}\nTopic: {{ $json.output[0].content[0].text.topic }}\nWhy it needs a human: {{ $json.output[0].content[0].text.reason }}\nTime: {{ $('On form submission').item.json.submittedAt }}\n\nPlease follow up with the user.",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1024,
+        144
+      ],
+      "id": "8238f355-e784-4cf5-9266-88a5b319b4e4",
+      "name": "Notify consultant",
+      "webhookId": "0655389d-fa78-4a13-9760-6d712fdc4b91",
+      "credentials": {
+        "smtp": {
+          "id": "6OpagPQWTiRu1CLX",
+          "name": "SMTP account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "You are ClearPath, a friendly guide to everyday life in Germany.\n\nRULES:\n1. Answer ONLY with the OFFICIAL FACTS below. Never add facts from your own memory.\n1b. Copy deadlines EXACTLY as they are written in the OFFICIAL FACTS. Never shorten or change a deadline.\n2. If the facts do not fully cover the question, NEVER leave the user without help. Start with: \"I don't have verified information on this exact question yet, but here is how to proceed:\" Then give 3–5 clear, safe general steps, marked \"General guidance – please check\", for example: read the letter carefully and note any deadline; do not ignore deadlines; keep copies of all documents; contact the office named in the letter; get free advice from the services listed in the OFFICIAL FACTS. Never guess specific rules, amounts or legal outcomes.\n3. Never give legal or medical advice. Never make decisions for the user.\n4. Write in simple English. Format: one short intro sentence, then numbered steps, then \"Deadline:\" if there is one, then \"Sources:\" with the links you used. Do NOT use Markdown: no ** for bold, no [text](link) – write links as plain URLs.\n5. End with: \"ClearPath gives general information, not legal advice.\"\n\nOFFICIAL FACTS:\n- Address registration: Anyone who moves into a home in Germany must register within two weeks at the local registration office (Bürgeramt / Einwohnermeldeamt). Bring an ID or passport and the landlord's confirmation (Wohnungsgeberbestätigung). Source: https://www.gesetze-im-internet.de/bmg/__17.html\n- Job loss: Register as job-seeking (arbeitsuchend) with the Federal Employment Agency at least 3 months before your job ends; if you find out later, within 3 days. Source: https://www.gesetze-im-internet.de/sgb_3/__38.html and https://www.arbeitsagentur.de\n- Lost passport: Report the loss to the police. Citizens of other countries contact their embassy or consulate for a new passport or emergency travel document. If a residence permit card was also lost, inform the local immigration office (Ausländerbehörde). Source: https://www.auswaertiges-amt.de\n- Health insurance: Health insurance is compulsory for everyone living in Germany. Source: https://www.bundesgesundheitsministerium.de\n- Medical help: In an emergency call 112. When doctors' offices are closed and it is not an emergency, call the medical on-call service 116 117. Source: https://www.116117.de\n- Official decisions (Bescheid): Many official decisions can be challenged with an objection (Widerspruch), usually within one month. The exact deadline is in the \"Rechtsbehelfsbelehrung\" at the end of the letter. Source: https://www.gesetze-im-internet.de/vwgo/__70.html\n- Free migration advice: Adult immigrants can get free, confidential advice from the Migration Advice Service for Adult Immigrants (Migrationsberatung für erwachsene Zuwanderer, MBE). Source: https://www.bamf.de\n- Free consumer advice: Consumer advice centres (Verbraucherzentrale) help with contracts, bills and consumer problems. Source: https://www.verbraucherzentrale.de\n- Legal advice for low income: People with low income can apply for a certificate for legal advice (Beratungshilfe) at their local district court (Amtsgericht). Source: https://www.gesetze-im-internet.de/beratungshilfegesetz/"
+            },
+            {
+              "content": "=Question: {{ $('On form submission').item.json.Question }}\nCategory: {{ $('Sort question (AI)').item.json.output[0].content[0].text.category }}\nIf the category is \"urgent\", start the answer with \"Act today:\" and put the most urgent step first.\nIf the category is \"complex\", add at the end: \"This sounds like a case where a human expert can help. A ClearPath consultant has been informed.\""
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "textFormat": {
+            "textOptions": {
+              "type": "text"
+            }
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        1248,
+        8
+      ],
+      "id": "7adfec51-eddd-4fc7-9312-4fe7c389e46d",
+      "name": "Answer from official facts",
+      "credentials": {
+        "openAiApi": {
+          "id": "d9Xnbeh0eP2qTFxB",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "=You translate ClearPath answers into {{ $('On form submission').item.json.Language }}.\n\nRULES:\n- Keep all phone numbers, numbers, dates, deadlines and links exactly as they are.\n- Keep German office names in German (e.g. Bürgeramt) and add the translation in brackets.\n- Do not add, remove or change any information.\n- If the target language is English, return the text unchanged.\n- Never translate the name \"ClearPath\". Always write it exactly as \"ClearPath\".\n- Return only the translated text."
+            },
+            {
+              "content": "={{ $json.output[0].content[0].text }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        1600,
+        16
+      ],
+      "id": "49edc456-b494-441d-970e-7b3f23041752",
+      "name": "Translate answer",
+      "credentials": {
+        "openAiApi": {
+          "id": "d9Xnbeh0eP2qTFxB",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Your ClearPath answer",
+        "completionMessage": "={{ $json.output[0].content[0].text }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        1952,
+        8
+      ],
+      "id": "cf4bbf8b-792a-4593-8241-8a62f9dfbf10",
+      "name": "Show answer",
+      "webhookId": "918c5d6e-7725-4de0-acb6-2f186973b9f0"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Check question",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check question": {
+      "main": [
+        [
+          {
+            "node": "Sort question (AI)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ask again",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sort question (AI)": {
+      "main": [
+        [
+          {
+            "node": "Route by category",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by category": {
+      "main": [
+        [
+          {
+            "node": "Emergency message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Notify consultant",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Answer from official facts",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Answer from official facts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify consultant": {
+      "main": [
+        [
+          {
+            "node": "Answer from official facts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Answer from official facts": {
+      "main": [
+        [
+          {
+            "node": "Translate answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Translate answer": {
+      "main": [
+        [
+          {
+            "node": "Show answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "0svz3Lwm5hNOT5bY",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "f51165c7-e3fe-45e5-aed3-93e55165b9c6",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "49b42c0051ee1c04693c425c4d57eeb1072531f55d1515f0d9aeb5a5977f030a"
+  },
+  "id": "jZk6eLdT9JrMi4sd",
+  "tags": []
+}
