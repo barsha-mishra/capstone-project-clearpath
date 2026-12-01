@@ -2,6 +2,7 @@ import streamlit as st
 from graph import clearpath_graph
 from voice import speech_to_text, text_to_speech
 from letter import explain_letter
+from nearby import PLACE_TYPES, find_location, find_places
 
 LANGUAGES = [
     "English", "German", "Hindi", "Ukrainian", "Turkish", "Arabic", "Polish",
@@ -17,7 +18,7 @@ st.caption("Answers are created by AI. Please check important details. "
 
 language = st.selectbox("Your language", LANGUAGES)
 
-tab_ask, tab_letter = st.tabs(["💬 Ask a question", "📬 Scan a letter"])
+tab_ask, tab_letter, tab_near = st.tabs(["💬 Ask a question", "📬 Scan a letter", "📍 Near me"])
 
 # ---------------- Tab 1: Ask a question ----------------
 with tab_ask:
@@ -104,3 +105,37 @@ with tab_letter:
                     for number, step in enumerate(info.get("next_steps", []), start=1):
                         st.write(f"{number}. {step}")
                     st.caption("ClearPath gives general information, not legal advice.")
+
+# ---------------- Tab 3: Near me ----------------
+with tab_near:
+    st.write("Find important places near you: doctors, pharmacies, schools, Kitas and more.")
+    st.caption("Only the postcode or city you type is used. No GPS, nothing is stored.")
+
+    place = st.text_input("Your postcode or city", placeholder="e.g. 10115 or Berlin Mitte")
+    place_type = st.selectbox("What are you looking for?", list(PLACE_TYPES.keys()))
+
+    if st.button("Find places near me", type="primary"):
+        if len(place.strip()) < 3:
+            st.warning("Please type a postcode or a city.")
+        else:
+            try:
+                with st.spinner("Searching the map..."):
+                    location = find_location(place)
+                    places = None
+                    if location:
+                        places = find_places(location[0], location[1], PLACE_TYPES[place_type])
+
+                if location is None:
+                    st.warning("I couldn't find this place in Germany. Please check the postcode or city.")
+                elif places.empty:
+                    st.info("No places of this type found within 2 km. Try a bigger city or another postcode.")
+                else:
+                    st.success(f"Found {len(places)} places within 2 km")
+                    st.dataframe(places[["name", "address", "distance (km)"]], hide_index=True)
+                    st.map(places, latitude="lat", longitude="lon")
+            except Exception as e:
+                print("MAP ERROR:", e)
+                st.error("The map service is busy right now. Please try again in a minute. "
+                         "In an emergency, call 112.")
+
+    st.caption("Map data © OpenStreetMap contributors")
