@@ -87,7 +87,7 @@ def emergency_answer(state: ClearPathState) -> dict:
 def answer_question(state: ClearPathState) -> dict:
     extra = ""
     if state["category"] == "urgent":
-        extra = '\nThis is urgent. Start the answer with: "Act today:" and put the most urgent step first.'
+        extra = '\nAt the end add: "This sounds like a case where a human expert can help. You can ask a ClearPath consultant or one of the free advice services above."'
     elif state["category"] == "complex":
         extra = '\nAt the end add: "This sounds like a case where a human expert can help. A ClearPath consultant has been informed."'
 
