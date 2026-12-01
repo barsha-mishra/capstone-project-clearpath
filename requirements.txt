@@ -4,3 +4,4 @@ langsmith
 python-dotenv
 langgraph
 streamlit
+gTTS
