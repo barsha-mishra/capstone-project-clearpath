@@ -1,6 +1,6 @@
 # ClearPath – MVP Documentation
 
-**ClearPath** is a working app that helps anyone in Germany with everyday problems. People ask by text or voice, in 12 languages, and get clear steps from official sources. They can also scan an official letter, find important places nearby, and follow a first-arrival checklist.
+**ClearPath** is a working app that helps anyone in Germany with everyday problems. People ask by text or voice, in 12 languages, and get clear steps from official sources. They can also scan an official letter, find important places nearby, and get a personal checklist for arriving and settling in Germany.
 
 ![ClearPath app](app_overview.png)
 
@@ -13,12 +13,12 @@
 | 🧩 **Topic tiles** | Taps a topic (Work, Health, Documents…) | Fills in an example question | No |
 | 📬 **Scan a letter** | Uploads a photo of an official letter | Explains what it is, who sent it, and shows 🔴 Action needed / 🟠 Deadline / 🟢 Just keep, plus next steps | Yes |
 | 📍 **Near me** | Types a postcode or city, picks a type (doctor, pharmacy, Kita…) | Shows the 10 closest places as a list and on a map | No |
-| ✈️ **Just arrived** | Ticks off steps | First-weeks checklist with official sources and a progress bar | No |
+| ✈️ **Just arrived** | Picks purpose (travel, study, work, job search, settle permanently), citizenship, family, airport and city | A **personal** checklist: what to bring to the airport, how to get to the city, registration step by step with the nearest Bürgeramt, how to stay legal (with the nearest Ausländerbehörde), first month, family and children. For "Settle permanently": a roadmap in 4 stages up to German citizenship | No |
 | 🚨 **Emergency** | Always visible in the sidebar | 112, 110, 116 117, TelefonSeelsorge (tap to call on a phone) | No |
 
 **Languages (12):** English, German, Hindi, Ukrainian, Turkish, Arabic, Polish, Romanian, French, Spanish, Chinese (Mandarin), Japanese. Ukrainian and Romanian were added after the Round 1 feedback, because they are the 2nd and 4th largest foreign groups in Germany (Destatis 2025).
 
-**We use AI only where it helps.** "Near me" uses real map data and "Just arrived" is a fixed, checked list. This way the AI can never invent an address or a step.
+**We use AI only where it helps.** "Near me" uses real map data and "Just arrived" uses fixed rules from official sources. This way the AI can never invent an address or a step.
 
 ## 2. How it works
 
@@ -45,7 +45,7 @@ User (text or voice) ──► Streamlit app (mvp/app.py)
 | `mvp/voice.py` | Speech-to-text and text-to-speech (with a free backup voice) |
 | `mvp/letter.py` | Reads a letter photo and explains it |
 | `mvp/nearby.py` | Finds places near a postcode (OpenStreetMap) |
-| `mvp/arrival.py` | The first-arrival checklist |
+| `mvp/arrival.py` | The rules for the personal "Just arrived" checklist (no AI) |
 | `.streamlit/config.toml` | Colours of the app |
 
 ## 3. How to install and run it
@@ -105,7 +105,9 @@ User (text or voice) ──► Streamlit app (mvp/app.py)
 | 7 | Letter with a deadline | ✅ 🟠 Deadline 15.12.2026 |
 | 8 | Letter to just keep | ✅ 🟢 Just keep |
 | 9 | Near me: pharmacies near 10115 | ✅ 10 places, sorted by distance, on a map |
-| 10 | Just arrived checklist | ✅ Ticks and progress bar work |
+| 10 | Just arrived: all 13,440 combinations of answers (purpose, citizenship, family, permit, years…) | ✅ Each builds a checklist with no empty parts; only steps that apply are shown |
+| 10b | Just arrived: student from India, Frankfurt → Heidelberg | ✅ D visa for study, train to Heidelberg, 140-day work limit, path to settlement and citizenship |
+| 10c | Just arrived: EU citizen living in Germany for 5+ years | ✅ "You already have the permanent right of residence", "You may apply now" for citizenship |
 | 11 | Broken model name (error test) | ✅ Friendly error message, no crash |
 
 ![Letter with deadline](test_letter_deadline.png)
@@ -121,7 +123,7 @@ The Round 1 n8n POC (see `poc/`) proved the core idea: sort the question, answer
 - **12 languages** instead of 10
 - **voice** in and out
 - the **letter scanner**, **Near me** and **Just arrived**
-- a design based on the ClearPath mockup, with emergency numbers always visible
+- a colourful design based on the ClearPath mockup: coloured tabs and topic tiles, answer cards with a category badge and clickable source buttons, a status ticket for letters, and emergency numbers always visible
 
 ## 8. Limits and next steps
 
@@ -132,6 +134,7 @@ The Round 1 n8n POC (see `poc/`) proved the core idea: sort the question, answer
 | The MVP does not send an email to a consultant (the n8n POC did) | Connect the "complex" path to a consultant inbox or booking tool |
 | The backup voice (gTTS) sends text to Google | Use one approved voice provider with a data processing agreement |
 | The checklist, the letter labels and the place types are shown in English | Translate all fixed texts into the 12 languages and check them once |
+| The "Just arrived" rules (visas, permits, deadlines) are written by hand and can change | Check them every month together with the official facts, and add more special cases (e.g. EU Blue Card holders from other EU countries) |
 | OpenStreetMap data can miss places or house numbers | Add official sources (e.g. the 116117 doctor search) |
 | On a phone, Streamlit hides the sidebar with the emergency numbers | A mobile app with emergency numbers always on screen |
 | Runs on a local computer | EU hosting for the pilot (see `cost_estimation/`) |
