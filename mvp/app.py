@@ -3,7 +3,8 @@ from graph import clearpath_graph
 from voice import speech_to_text, text_to_speech
 from letter import explain_letter
 from nearby import PLACE_TYPES, find_location, find_places
-from arrival import ARRIVAL_STEPS
+from arrival import (PURPOSES, CITIZENSHIPS, FAMILIES, AIRPORTS, PATHS, JOINING, CITIES, YEARS,
+                     EU, NEW_HERE, LIVE_HERE, build_checklist, clean_city)
 
 LANGUAGES = [
     "English", "German", "Hindi", "Ukrainian", "Turkish", "Arabic", "Polish",
@@ -235,21 +236,87 @@ with tab_near:
     st.caption("Map data © OpenStreetMap contributors")
 
 # ---------------- Tab 4: Just arrived ----------------
+@st.cache_data(ttl=3600, show_spinner=False)
+def nearest_offices(city, word):
+    location = find_location(city)
+    if not location:
+        return None
+    return find_places(location[0], location[1], word)
+
+
+def show_offices(city, word, label):
+    try:
+        offices = nearest_offices(city, word)
+        if offices is not None and not offices.empty:
+            st.markdown(f"**📍 {label} in {city}**")
+            table = offices[["name", "address", "distance (km)"]].head(3)
+            st.dataframe(table.rename(columns={"distance (km)": "km from city centre"}), hide_index=True)
+        else:
+            st.info(f"Search for \"{word} {city}\" on your city's website to find the right office.")
+    except Exception as e:
+        print("OFFICE SEARCH ERROR:", e)
+        st.info(f"Search for \"{word} {city}\" on your city's website to find the right office.")
+
+
 with tab_arrival:
-    st.write("Your first weeks in Germany, step by step. Tick what you have already done.")
-    progress_slot = st.empty()
+    st.write("Tell us about your stay. ClearPath makes your personal checklist, so you know what to do and how to stay legal in Germany.")
+    purpose = st.selectbox("🎯 Why are you in Germany?", PURPOSES)
+    citizenship = st.selectbox("🌍 Your citizenship", CITIZENSHIPS)
+    settle = purpose.startswith("🏡")
 
-    done = 0
-    current_phase = None
-    for number, step in enumerate(ARRIVAL_STEPS):
-        if step["phase"] != current_phase:
-            current_phase = step["phase"]
-            st.subheader(current_phase)
-        with st.container(border=True):
-            if st.checkbox(f"**{step['title']}**", key=f"arrival_{number}"):
-                done += 1
-            st.write(step["detail"])
-            st.caption(f"Official source: {step['source']}")
+    where = NEW_HERE
+    path = None
+    joining = None
+    years = None
+    if settle:
+        where = st.radio("🏠 Are you already living in Germany?", [NEW_HERE, LIVE_HERE], horizontal=True)
+        if where == LIVE_HERE:
+            years = st.radio("📅 How long have you lived in Germany?", YEARS, horizontal=True)
+        if citizenship != EU:
+            label = "🪪 Your current residence permit" if where == LIVE_HERE else "🪪 Your visa (how you will come)"
+            path = st.selectbox(label, PATHS)
+            if path == "Family reunification":
+                joining = st.selectbox("💞 Who are you joining in Germany?", JOINING)
 
-    progress_slot.progress(done / len(ARRIVAL_STEPS), text=f"{done} of {len(ARRIVAL_STEPS)} steps done")
-    st.caption("This checklist is the same for everyone and checked against official sources. Your ticks are not stored.")
+    col1, col2 = st.columns(2)
+    family = col1.selectbox("👨‍👩‍👧 Who is with you?", FAMILIES)
+    airport = "Other airport"
+    if where == NEW_HERE:
+        airport = col2.selectbox("✈️ Arrival airport", list(AIRPORTS.keys()))
+
+    city_label = "🏙️ City you live in" if where == LIVE_HERE else "🏙️ City you are going to"
+    city_choice = st.selectbox(city_label, CITIES)
+    if city_choice == "Other":
+        city = st.text_input("Type your city", placeholder="e.g. Paderborn").strip()
+    else:
+        city = clean_city(city_choice)
+
+    st.caption("Your answers are only used to build the list on this screen. Nothing is stored. "
+               "Only the city is sent to OpenStreetMap to find the nearest offices.")
+
+    if st.button("Show my checklist", type="primary", use_container_width=True):
+        st.session_state["arrival_ready"] = True
+
+    if st.session_state.get("arrival_ready"):
+        sections = build_checklist(purpose, citizenship, family, airport, city, path, where, joining, years)
+        total = sum(len(steps) for _, steps in sections)
+        progress_slot = st.empty()
+        done = 0
+        needs_permit = citizenship != EU and not purpose.startswith("🧳")
+
+        for section_number, (heading, steps) in enumerate(sections):
+            st.subheader(heading)
+            for number, item in enumerate(steps):
+                with st.container(border=True):
+                    if st.checkbox(f"**{item['title']}**", key=f"arrival_{section_number}_{number}_{item['title']}"):
+                        done += 1
+                    st.write(item["detail"])
+                    st.caption(f"Official source: {item['source']}")
+            if heading.startswith("🏠 First 2 weeks") and city:
+                show_offices(city, "Bürgeramt", "Bürgeramt (registration office)")
+            if heading.startswith("🛂") and city and needs_permit:
+                show_offices(city, "Ausländerbehörde", "Ausländerbehörde (immigration office)")
+
+        progress_slot.progress(done / total if total else 0, text=f"{done} of {total} steps done")
+        st.caption("This checklist gives general information from official sources, not legal advice. "
+                   "Rules can change: always check with the office named in each step. Your ticks are not stored.")
