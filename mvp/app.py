@@ -1,3 +1,5 @@
+import html
+import re
 import streamlit as st
 from graph import clearpath_graph
 from voice import speech_to_text, text_to_speech
@@ -36,7 +38,7 @@ h1, h2, h3 {font-family: 'Manrope', sans-serif !important;}
 .cp-h1 {font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 30px; line-height: 1.2;
   color: #172033; margin: 18px 0 4px;}
 .cp-sub {color: #4F586A; font-size: 15px; margin: 0 0 12px;}
-.cp-hero {display: flex; align-items: center; gap: 16px; background: #1B4F9C; border-radius: 22px;
+.cp-hero {display: flex; align-items: center; gap: 16px; background: linear-gradient(135deg, #1B4F9C, #6D28D9); border-radius: 22px;
   padding: 18px 20px; color: #FFFFFF; margin: 8px 0 6px;}
 .cp-mic {width: 64px; height: 64px; border-radius: 50%; background: #F2A541;
   display: flex; align-items: center; justify-content: center; flex-shrink: 0;}
@@ -52,6 +54,85 @@ button[kind="primary"] {border-radius: 12px !important; font-weight: 600 !import
 .cp-sos a.light {background: #FBE3DF; color: #A32314 !important;}
 .cp-step {background: #F5F3EE; border-left: 4px solid #1B4F9C; padding: 8px 12px;
   border-radius: 8px; margin-bottom: 8px; font-size: 0.9rem;}
+/* Tabs as coloured pill buttons (works with old and new Streamlit versions) */
+.stTabs [role="tablist"] {gap: 8px; flex-wrap: wrap; border-bottom: none !important; box-shadow: none !important;}
+.stTabs [role="tab"] {border-radius: 999px !important; padding: 8px 16px !important; height: auto !important;
+  border: 2px solid transparent !important; margin: 0 !important;}
+.stTabs [role="tab"] p {font-weight: 700 !important;}
+.stTabs [role="tab"]:nth-of-type(1) {background: #E1ECFB !important; border-color: #B9CDEE !important;}
+.stTabs [role="tab"]:nth-of-type(2) {background: #FDEBD3 !important; border-color: #F5C98E !important;}
+.stTabs [role="tab"]:nth-of-type(3) {background: #DDF3EF !important; border-color: #A6DDD3 !important;}
+.stTabs [role="tab"]:nth-of-type(4) {background: #EDE7FB !important; border-color: #CDBDF3 !important;}
+.stTabs [role="tab"]:nth-of-type(1) p {color: #1B4F9C !important;}
+.stTabs [role="tab"]:nth-of-type(2) p {color: #9A3412 !important;}
+.stTabs [role="tab"]:nth-of-type(3) p {color: #0F766E !important;}
+.stTabs [role="tab"]:nth-of-type(4) p {color: #5B21B6 !important;}
+.stTabs [role="tab"]:nth-of-type(1)[aria-selected="true"] {background: #1B4F9C !important; border-color: #1B4F9C !important;}
+.stTabs [role="tab"]:nth-of-type(2)[aria-selected="true"] {background: #C2410C !important; border-color: #C2410C !important;}
+.stTabs [role="tab"]:nth-of-type(3)[aria-selected="true"] {background: #0F766E !important; border-color: #0F766E !important;}
+.stTabs [role="tab"]:nth-of-type(4)[aria-selected="true"] {background: #6D28D9 !important; border-color: #6D28D9 !important;}
+.stTabs [role="tab"][aria-selected="true"] p {color: #FFFFFF !important;}
+.stTabs [data-baseweb="tab-highlight"], .stTabs [data-baseweb="tab-border"],
+.stTabs [data-testid="stTabHighlight"], .stTabs [data-testid="stTabBorder"] {display: none !important;}
+/* Topic tiles: each tile its own colour (targets the tile by its key) */
+.st-key-topic_0 button {background: #EDE7FB !important; border: 2px solid #CDBDF3 !important; color: #5B21B6 !important;}
+.st-key-topic_1 button {background: #E1ECFB !important; border: 2px solid #B9CDEE !important; color: #1B4F9C !important;}
+.st-key-topic_2 button {background: #FDEBD3 !important; border: 2px solid #F5C98E !important; color: #9A3412 !important;}
+.st-key-topic_3 button {background: #FCE7F3 !important; border: 2px solid #F5B8D8 !important; color: #9D174D !important;}
+.st-key-topic_4 button {background: #DDF3EF !important; border: 2px solid #A6DDD3 !important; color: #0F766E !important;}
+.st-key-topic_5 button {background: #E3F4EA !important; border: 2px solid #A7DDBC !important; color: #15803D !important;}
+.st-key-topic_0 button p, .st-key-topic_1 button p, .st-key-topic_2 button p,
+.st-key-topic_3 button p, .st-key-topic_4 button p, .st-key-topic_5 button p {color: inherit !important; font-weight: 700;}
+.st-key-topic_0 button:hover, .st-key-topic_1 button:hover, .st-key-topic_2 button:hover,
+.st-key-topic_3 button:hover, .st-key-topic_4 button:hover, .st-key-topic_5 button:hover {filter: brightness(0.96); transform: translateY(-1px);}
+/* Sidebar steps: one colour each */
+.cp-step:nth-of-type(1) {border-left-color: #1B4F9C; background: #E1ECFB;}
+.cp-step:nth-of-type(2) {border-left-color: #C2410C; background: #FDEBD3;}
+.cp-step:nth-of-type(3) {border-left-color: #0F766E; background: #DDF3EF;}
+.cp-step:nth-of-type(4) {border-left-color: #6D28D9; background: #EDE7FB;}
+/* Stage banners: a colour per stage */
+.cp-stage.c0 {background: #1B4F9C;}
+.cp-stage.c1 {background: #0F766E;}
+.cp-stage.c2 {background: #C2410C;}
+.cp-stage.c3 {background: #6D28D9;}
+.cp-stage.c4 {background: #15803D;}
+.cp-stage.c5 {background: #BE185D;}
+.cp-stage.c6 {background: #0369A1;}
+.cp-stage.c7 {background: #A16207;}
+.stTabs [data-baseweb="tab-highlight"], .stTabs [data-baseweb="tab-border"] {display: none;}
+/* Answer: badge, card, source chips */
+.cp-badge {display: inline-block; padding: 6px 14px; border-radius: 999px; font-weight: 700;
+  font-size: 14px; margin: 12px 0 8px;}
+.cp-badge.routine {background: #E3F4EA; color: #14532D;}
+.cp-badge.urgent {background: #FDEBD3; color: #7A3E00;}
+.cp-badge.complex {background: #E1ECFB; color: #123A75;}
+.cp-badge.emergency {background: #FBE3DF; color: #A32314;}
+.cp-answer {background: #FFFFFF; border-radius: 16px; padding: 18px 20px; border-left: 6px solid #1B4F9C;
+  box-shadow: 0 1px 4px rgba(23,32,51,0.08); line-height: 1.6; color: #172033;}
+.cp-answer.routine {border-left-color: #16A34A;}
+.cp-answer.urgent {border-left-color: #EA8C00;}
+.cp-answer.complex {border-left-color: #1B4F9C;}
+.cp-answer.emergency {border-left-color: #DC2626; background: #FFF5F3;}
+.cp-answer a {color: #1B4F9C;}
+.cp-sources {margin: 12px 0 4px;}
+.cp-sources b {font-size: 13px; color: #4F586A; margin-right: 6px;}
+.cp-sources a {display: inline-block; background: #FFFFFF; border: 1px solid #C9D6EA; color: #1B4F9C !important;
+  border-radius: 999px; padding: 6px 12px; margin: 4px 6px 0 0; font-size: 13px; font-weight: 600; text-decoration: none;}
+.cp-sources a:hover {background: #E1ECFB;}
+/* Just arrived: stage banners */
+.cp-stage {background: #1B4F9C; color: #FFFFFF; border-radius: 16px; padding: 12px 18px; margin: 24px 0 10px;
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 18px;}
+.cp-stage span {font-family: 'Inter', sans-serif; font-weight: 600; font-size: 13px; white-space: nowrap;
+  background: rgba(255,255,255,0.18); padding: 4px 10px; border-radius: 999px;}
+/* Letter: status ticket */
+.cp-ticket {border-radius: 18px; padding: 16px 20px; margin: 12px 0; display: flex; align-items: center; gap: 14px;}
+.cp-ticket .icon {font-size: 30px;}
+.cp-ticket b {font-family: 'Manrope', sans-serif; font-size: 20px; display: block;}
+.cp-ticket small {font-size: 14px;}
+.cp-ticket.red {background: #FBE3DF; color: #7F1D1D; border: 2px solid #F3B4AB;}
+.cp-ticket.orange {background: #FDEBD3; color: #7A3E00; border: 2px solid #F5C98E;}
+.cp-ticket.green {background: #E3F4EA; color: #14532D; border: 2px solid #A7DDBC;}
 </style>
 """, unsafe_allow_html=True)
 
@@ -95,6 +176,42 @@ st.caption("Answers are created by AI. Please check important details.")
 tab_ask, tab_letter, tab_near, tab_arrival = st.tabs(
     ["💬 Ask a question", "📬 Scan a letter", "📍 Near me", "✈️ Just arrived"]
 )
+
+
+URL_PATTERN = re.compile(r"https?://[^\s<>()]+")
+BADGES = {
+    "routine": "✅ Routine · here are your steps",
+    "urgent": "⏰ Urgent · act today",
+    "complex": "👤 Complex · a ClearPath consultant can help",
+    "emergency": "🚨 Emergency · call 112 now",
+}
+
+
+def link_html(match):
+    url = match.group(0)
+    clean = url.rstrip(".,;:")
+    return f'<a href="{clean}" target="_blank">{clean}</a>{url[len(clean):]}'
+
+
+def show_answer(text, category):
+    """Answer as a coloured card with clickable source chips. AI text is escaped, so no HTML can be injected."""
+    links = list(dict.fromkeys(url.rstrip(".,;:") for url in URL_PATTERN.findall(text)))
+    body = html.escape(text)
+    body = URL_PATTERN.sub(link_html, body)
+    body = body.replace("\n", "<br>")
+    chips = ""
+    if links:
+        chips = '<div class="cp-sources"><b>Official sources:</b>' + "".join(
+            f'<a href="{url}" target="_blank">🔗 {url.split("//")[1].split("/")[0].replace("www.", "")}</a>'
+            for url in links) + "</div>"
+    st.markdown(f'<div class="cp-badge {category}">{BADGES.get(category, BADGES["complex"])}</div>'
+                f'<div class="cp-answer {category}">{body}</div>{chips}', unsafe_allow_html=True)
+
+
+def show_ticket(colour, icon, title, text):
+    st.markdown(f'<div class="cp-ticket {colour}"><div class="icon">{icon}</div>'
+                f'<div><b>{html.escape(title)}</b><small>{html.escape(text)}</small></div></div>',
+                unsafe_allow_html=True)
 
 
 def use_example(text):
@@ -145,17 +262,7 @@ with tab_ask:
         if result:
             category = result["category"]
             answer = result["final_answer"]
-            if category == "emergency":
-                st.error(answer)
-            else:
-                if category == "urgent":
-                    st.warning("⏰ Urgent – act today")
-                elif category == "complex":
-                    st.info("👤 A ClearPath consultant can help with this case.")
-                else:
-                    st.success("✅ Here are your steps")
-                with st.container(border=True):
-                    st.write(answer)
+            show_answer(answer, category)
 
             if read_aloud:
                 try:
@@ -187,11 +294,11 @@ with tab_letter:
                 else:
                     status = info.get("status")
                     if status == "DEADLINE":
-                        st.warning(f"🟠 Deadline: {info.get('deadline')}")
+                        show_ticket("orange", "🟠", f"Deadline: {info.get('deadline')}", "Act before this date. See the next steps below.")
                     elif status == "ACTION_NEEDED":
-                        st.error("🔴 Action needed")
+                        show_ticket("red", "🔴", "Action needed", "You need to do something. See the next steps below.")
                     else:
-                        st.success("🟢 Just keep – no action needed")
+                        show_ticket("green", "🟢", "Just keep", "No action needed. Keep the letter in a safe place.")
 
                     with st.container(border=True):
                         st.write(f"**What it is:** {info.get('letter_type')}")
@@ -305,7 +412,8 @@ with tab_arrival:
         needs_permit = citizenship != EU and not purpose.startswith("🧳")
 
         for section_number, (heading, steps) in enumerate(sections):
-            st.subheader(heading)
+            count = f"{len(steps)} step" + ("" if len(steps) == 1 else "s")
+            st.markdown(f'<div class="cp-stage c{section_number % 8}">{heading}<span>{count}</span></div>', unsafe_allow_html=True)
             for number, item in enumerate(steps):
                 with st.container(border=True):
                     if st.checkbox(f"**{item['title']}**", key=f"arrival_{section_number}_{number}_{item['title']}"):
