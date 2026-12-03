@@ -5,6 +5,12 @@
 Capstone project – Ironhack AI Consulting & Integration Bootcamp
 Sector: Public & Citizen Services (GovTech) · Client: Chleo, CEO of an everyday-support company in Berlin (~80 employees)
 
+## 🎥 MVP Demo Video
+
+▶ [Watch the ClearPath demo on Loom](https://www.loom.com/share/d18fc688f7ad4b2399d30a3437ba3852)
+
+📊 [Presentation (PDF)](presentation.pdf)
+
 ## The problem
 
 Everyday problems in Germany (registering a flat, a lost passport, an official letter, a job loss) are hard to solve: rules are complex, offices are hard to reach, and information is mostly in German. Official data shows that people are least happy with how understandable the law is and how easy it is to find information. Chleo's consultants spend many hours answering the same routine questions again and again.
