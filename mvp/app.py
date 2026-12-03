@@ -1,4 +1,5 @@
 import html
+import random
 import re
 import streamlit as st
 from graph import clearpath_graph
@@ -13,14 +14,81 @@ LANGUAGES = [
     "Romanian", "French", "Spanish", "Chinese (Mandarin)", "Japanese",
 ]
 
-# Topic tiles: label, icon, example question
+# Topic tiles: label, icon, example questions
+# Each click on a tile picks a different example from its list.
 TOPICS = [
-    ("Just arrived", ":material/flight_land:", "I just arrived in Germany. What do I need to do first?"),
-    ("Documents", ":material/badge:", "I moved to a new flat. Do I need to register?"),
-    ("Work", ":material/work:", "I just found out my job ends next month. What should I do?"),
-    ("Health", ":material/favorite:", "Do I need health insurance in Germany?"),
-    ("Legal & police", ":material/gavel:", "My landlord wants to keep my whole deposit. What can I do?"),
-    ("Lost something", ":material/search:", "I lost my passport and fly home in 10 days. What do I do?"),
+    ("Just arrived", ":material/flight_land:", [
+        "I just arrived in Germany. What do I need to do first?",
+        "How do I register my address (Anmeldung)?",
+        "How do I open a bank account in Germany?",
+        "How do I get a German SIM card?",
+        "Do I need a tax ID, and how do I get it?",
+        "How do I find a flat in Germany?",
+        "How does public transport work, and which ticket should I buy?",
+        "How do I get my residence permit after arriving?",
+        "Where can I learn German for free or cheaply?",
+        "How do I sign up for health insurance?",
+    ]),
+    ("Documents", ":material/badge:", [
+        "I moved to a new flat. Do I need to register?",
+        "My residence permit expires soon. What should I do?",
+        "How do I get a certificate of registration (Meldebescheinigung)?",
+        "How do I exchange my foreign driving licence?",
+        "Where do I get an appointment at the Ausländerbehörde?",
+        "How do I get a certified translation of my documents?",
+        "I got married. Which documents do I need to update?",
+        "How do I get a birth certificate for my baby born in Germany?",
+        "How do I deregister when I leave Germany?",
+        "Where do I find my tax ID number?",
+    ]),
+    ("Work", ":material/work:", [
+        "I just found out my job ends next month. What should I do?",
+        "How do I register as a job seeker?",
+        "My employer has not paid my salary. What can I do?",
+        "How many vacation days do I get by law?",
+        "What is the minimum wage in Germany?",
+        "Can I work part-time as a student?",
+        "How do I get my foreign degree recognised?",
+        "I am sick. What do I need to send my employer?",
+        "What is a mini-job?",
+        "How does the tax return work for employees?",
+    ]),
+    ("Health", ":material/favorite:", [
+        "Do I need health insurance in Germany?",
+        "How do I find a family doctor (Hausarzt)?",
+        "Where can I find a doctor who speaks English?",
+        "How do I get a sick note for work?",
+        "Which pharmacy is open at night or on Sunday?",
+        "How do I find a dentist?",
+        "What does public health insurance cover?",
+        "How do I see a specialist?",
+        "I am pregnant. What should I do first?",
+        "How do I get my child vaccinated?",
+    ]),
+    ("Legal & police", ":material/gavel:", [
+        "My landlord wants to keep my whole deposit. What can I do?",
+        "How do I report a stolen bike to the police?",
+        "My landlord wants to raise my rent. Is that allowed?",
+        "I got a fine (Bußgeld). What should I do?",
+        "Where can I get free legal advice?",
+        "My neighbours are very loud at night. What can I do?",
+        "I received a letter from a debt collector. What now?",
+        "How do I cancel a contract, like my phone or gym?",
+        "I was scammed online. Where do I report it?",
+        "Can my landlord enter my flat without asking?",
+    ]),
+    ("Lost something", ":material/search:", [
+        "I lost my passport and fly home in 10 days. What do I do?",
+        "I lost my wallet. What should I do first?",
+        "I lost my residence permit card. What now?",
+        "How do I block my lost bank card?",
+        "Where is the lost and found office (Fundbüro)?",
+        "I left something on the train. How do I get it back?",
+        "I lost my health insurance card. What should I do?",
+        "My phone was stolen. What should I do?",
+        "I lost my driving licence. How do I get a new one?",
+        "I lost my keys and cannot get into my flat. What can I do?",
+    ]),
 ]
 
 st.set_page_config(page_title="ClearPath", page_icon="🧭")
@@ -214,8 +282,11 @@ def show_ticket(colour, icon, title, text):
                 unsafe_allow_html=True)
 
 
-def use_example(text):
-    st.session_state["question"] = text
+def use_example(examples):
+    # Pick a random example, but not the one that is already in the box
+    current = st.session_state.get("question", "")
+    choices = [q for q in examples if q != current]
+    st.session_state["question"] = random.choice(choices)
 
 
 # ---------------- Tab 1: Ask a question ----------------
@@ -236,9 +307,9 @@ with tab_ask:
 
     st.markdown("**Popular topics** · tap one to try an example")
     columns = st.columns(3)
-    for number, (label, icon, example) in enumerate(TOPICS):
+    for number, (label, icon, examples) in enumerate(TOPICS):
         columns[number % 3].button(label, icon=icon, key=f"topic_{number}",
-                                   on_click=use_example, args=(example,),
+                                   on_click=use_example, args=(examples,),
                                    use_container_width=True)
 
     read_aloud = st.checkbox("🔊 Read the answer out loud")
